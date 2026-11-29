@@ -70,7 +70,7 @@ export default async () =>
 																![...Base]
 																	.join("")
 																	.includes(
-																																	`- name: Publish .${Directory}`,
+																		`- name: Publish .${Directory}`,
 																	)
 													) {
 														Base.add(`
