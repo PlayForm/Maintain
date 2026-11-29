@@ -1,3 +1,31 @@
+## 0.3.4
+
+### Fix
+
+- `Source/Function/Request.ts` now calls the named `etag` export instead of
+  `.default`. `etag` 2.0.0 ships as an ES module and exports only `etag`, so
+  the previous call would have thrown the first time the `octokit` request
+  path set `If-None-Match`.
+- Updated the pinned `pnpm/action-setup` in the `Workflow/` templates from
+  `v6.1.0` to `v6.1.1`, so `Maintain Workflow` no longer rewrites a repository's
+  Dependabot bump back to the older release.
+- `Source/Command/NPM.ts` no longer appends a duplicate `Publish .` step. The
+  `Workflow/NPM.yml` template already carries one for the root package, and the
+  three identical append branches are now a single guarded add, so re-running
+  `Maintain Workflow` leaves one step instead of stacking another each time.
+- The generated workflow is written even when no step is appended
+  (`Base.size > 0` instead of `> 1`), so a change to the template actually
+  reaches the repository instead of leaving the previous file untouched.
+
+### Change
+
+- Updated dependencies:
+    - Bump `commander` from 15.0.0 to 15.1.0
+    - Bump `dotenv` from 18.0.9 to 18.0.10
+    - Bump `etag` from 1.8.1 to 2.0.0
+    - Bump `@types/node` from 26.6.5 to 26.6.11
+- Added monorepo support to the Node workflow steps.
+
 ## 0.3.3
 
 ### Fix

@@ -21,7 +21,7 @@ export default async (
 					Where,
 					(await import("deepmerge-ts")).deepmerge(With, {
 						headers: {
-							"If-None-Match": (await import("etag")).default(
+							"If-None-Match": (await import("etag")).etag(
 								Where,
 							),
 						},

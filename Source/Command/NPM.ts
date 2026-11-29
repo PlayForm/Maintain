@@ -63,30 +63,16 @@ export default async () =>
 														scripts,
 													)
 												) {
-													if (scripts === "build") {
-														Base.add(`
-            - name: Publish .${Directory}
-              continue-on-error: true
-              working-directory: .${Directory}
-              run: |
-                  npm publish --legacy-peer-deps --ignore-scripts
-`);
-													}
-
 													if (
-														scripts ===
-														"prepublishOnly"
+														["build", "prepublishOnly", "Build"].includes(
+															scripts,
+														) &&
+																![...Base]
+																	.join("")
+																	.includes(
+																																	`- name: Publish .${Directory}`,
+																	)
 													) {
-														Base.add(`
-            - name: Publish .${Directory}
-              continue-on-error: true
-              working-directory: .${Directory}
-              run: |
-                  npm publish --legacy-peer-deps --ignore-scripts
-`);
-													}
-
-													if (scripts === "Build") {
 														Base.add(`
             - name: Publish .${Directory}
               continue-on-error: true
@@ -108,7 +94,7 @@ export default async () =>
 					}
 				}
 
-				if (Base.size > 1) {
+				if (Base.size > 0) {
 					try {
 						await (
 							await import("node:fs/promises")
