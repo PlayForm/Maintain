@@ -26,7 +26,66 @@ export default async () =>
 				const Base = await File();
 
 				if (Path === "/workflows/" && Name === "Node.yml") {
+					let Monorepo = false;
+
+					try {
+						await (
+							await import("node:fs/promises")
+						).access(
+							`${_Directory}/turbo.json`,
+							(await import("node:fs/promises")).constants.F_OK,
+						);
+
+						Monorepo = true;
+					} catch {
+						Monorepo = false;
+					}
+
+					if (Monorepo) {
+						const Template = [...Base].join("");
+						const Steps = Template.indexOf("        steps:");
+
+						if (Steps !== -1) {
+							Base.clear();
+
+							Base.add(
+								Template.slice(
+									0,
+									Steps + "        steps:".length,
+								),
+							);
+
+							Base.add(`
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+            - uses: actions/setup-node@${process.env["VERSION_ACTIONS_SETUP_NODE"]} # ${process.env["VERSION_ACTIONS_SETUP_NODE_TAG"]}
+              with:
+                  node-version: \${{ matrix.node-version }}
+                  cache: "pnpm"
+                  cache-dependency-path: ./pnpm-lock.yaml
+
+            - uses: actions/cache@${process.env["VERSION_ACTIONS_CACHE"]} # ${process.env["VERSION_ACTIONS_CACHE_TAG"]}
+              with:
+                  path: .turbo
+                  key: turbo-\${{ matrix.node-version }}-\${{ github.sha }}
+                  restore-keys: turbo-\${{ matrix.node-version }}-
+
+            - run: pnpm install
+
+            - run: pnpm run build
+
+            - run: pnpm run test
+`);
+						}
+					}
+
 					for (const Package of FilesPackage) {
+						if (Monorepo) {
+							continue;
+						}
+
 						const Directory = (await import("node:path"))
 							.dirname(Package)
 							.replace(_Directory, "");
