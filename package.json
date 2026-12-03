@@ -45,7 +45,7 @@
 	},
 	"devDependencies": {
 		"@octokit/types": "18.0.0",
-		"@playform/build": "0.3.5",
+		"@playform/build": "0.3.6",
 		"@types/etag": "1.8.4",
 		"@types/node": "26.6.11",
 		"@types/pacote": "11.1.8",
